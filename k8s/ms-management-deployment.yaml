@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms-profile-management
+  namespace: profile-services
+  labels:
+    app: ms-profile-management
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ms-profile-management
+  template:
+    metadata:
+      labels:
+        app: ms-profile-management
+    spec:
+      containers:
+        - name: ms-profile-management
+          image: ms-profile-management:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3001
+          envFrom:
+            - configMapRef:
+                name: profile-services-config
+          env:
+            - name: PORT
+              value: "3001"
+            - name: MONGO_URI
+              valueFrom:
+                secretKeyRef:
+                  name: profile-services-secrets
+                  key: MONGO_URI
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: profile-services-secrets
+                  key: JWT_SECRET
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: profile-services-secrets
+                  key: API_KEY
+            - name: API_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: profile-services-secrets
+                  key: API_SECRET
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "250m"
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: 3001
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: 3001
+            initialDelaySeconds: 5
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ms-profile-management-service
+  namespace: profile-services
+spec:
+  selector:
+    app: ms-profile-management
+  ports:
+    - port: 3001
+      targetPort: 3001
+  type: ClusterIP

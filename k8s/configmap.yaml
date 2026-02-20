@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: profile-services-config
+  namespace: profile-services
+data:
+  NODE_ENV: "production"
+  JWT_EXPIRES_IN: "24h"
+  JWT_ISSUER: "ms-profile-management"
+  RATE_LIMIT_WINDOW_MS: "900000"
+  RATE_LIMIT_MAX: "100"
+  CORS_ORIGINS: "https://DominioDeProduccion.com"
